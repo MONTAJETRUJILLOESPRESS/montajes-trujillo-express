@@ -193,6 +193,111 @@
       </div>
     </div>
   </section>
+  
+<section id="resenas" style="padding:50px 20px;background:#f7faf7;">
+  <div class="wrap">
+    <h2 style="text-align:center;color:#08733b;">Opiniones de nuestros clientes</h2>
+    <p style="text-align:center;">Tu opinión nos ayuda a seguir mejorando.</p>
+
+    <form id="form-resenas" style="max-width:550px;margin:25px auto;background:white;padding:22px;border-radius:12px;">
+      <label>Tu nombre</label>
+      <input id="nombre-resena" required maxlength="80" style="display:block;width:100%;padding:12px;margin:8px 0 16px;">
+
+      <label>Tu valoración</label>
+      <select id="estrellas-resena" required style="display:block;width:100%;padding:12px;margin:8px 0 16px;">
+        <option value="5">⭐⭐⭐⭐⭐ - Excelente</option>
+        <option value="4">⭐⭐⭐⭐ - Muy bueno</option>
+        <option value="3">⭐⭐⭐ - Bueno</option>
+        <option value="2">⭐⭐ - Regular</option>
+        <option value="1">⭐ - Malo</option>
+      </select>
+
+      <label>Tu comentario</label>
+      <textarea id="comentario-resena" required minlength="5" maxlength="1000" style="display:block;width:100%;padding:12px;margin:8px 0 16px;min-height:100px;"></textarea>
+
+      <button type="submit" class="btn green">Publicar reseña</button>
+      <p id="mensaje-resena" aria-live="polite"></p>
+    </form>
+
+    <div id="lista-resenas" style="max-width:750px;margin:auto;"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://pqhcnjfzhxdjbluorkvo.supabase.co";
+const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function cargarResenas() {
+  const lista = document.getElementById("lista-resenas");
+  lista.textContent = "Cargando opiniones...";
+
+  const {data, error} = await db
+    .from("resenas")
+    .select("nombre, estrellas, comentario, fecha")
+    .order("fecha", {ascending:false});
+
+  if (error) {
+    lista.textContent = "No se pudieron cargar las opiniones.";
+    return;
+  }
+
+  lista.replaceChildren();
+
+  if (!data.length) {
+    lista.textContent = "Todavía no hay opiniones. ¡Sé el primero!";
+    return;
+  }
+
+  data.forEach(r => {
+    const tarjeta = document.createElement("article");
+    tarjeta.style.cssText = "background:white;padding:18px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #ddd;";
+
+    const nombre = document.createElement("strong");
+    nombre.textContent = r.nombre;
+
+    const estrellas = document.createElement("p");
+    estrellas.textContent = "⭐".repeat(r.estrellas);
+
+    const comentario = document.createElement("p");
+    comentario.textContent = r.comentario;
+
+    tarjeta.append(nombre, estrellas, comentario);
+    lista.appendChild(tarjeta);
+  });
+}
+
+document.getElementById("form-resenas").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const mensaje = document.getElementById("mensaje-resena");
+  const boton = e.target.querySelector("button");
+  boton.disabled = true;
+  mensaje.textContent = "Publicando...";
+
+  const {error} = await db.from("resenas").insert({
+    nombre: document.getElementById("nombre-resena").value.trim(),
+    estrellas: Number(document.getElementById("estrellas-resena").value),
+    comentario: document.getElementById("comentario-resena").value.trim()
+  });
+
+  boton.disabled = false;
+
+  if (error) {
+    mensaje.textContent = "No se pudo publicar. Inténtalo de nuevo.";
+    return;
+  }
+
+  mensaje.textContent = "¡Gracias por tu opinión!";
+  e.target.reset();
+  await cargarResenas();
+});
+
+cargarResenas();
+</script>
+
 </main>
 
 <footer>
