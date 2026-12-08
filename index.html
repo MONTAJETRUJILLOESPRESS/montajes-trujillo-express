@@ -286,7 +286,7 @@ document.getElementById("form-resenas").addEventListener("submit", async e => {
   boton.disabled = false;
 
   if (error) {
-    mensaje.textContent = "No se pudo publicar. Inténtalo de nuevo.";
+    mensaje.textContent = "Error: " + error.message;
     return;
   }
 
